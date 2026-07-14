@@ -355,7 +355,7 @@
 </head>
 <body>
     <div class="container">
-        <!-- à¸«à¸™à¹‰à¸²à¸•à¹‰à¸­à¸™à¸£à¸±à¸š -->
+        <!-- Welcome Screen -->
         <div id="welcome-screen" class="screen active">
             <h1 class="title">ðŸ§ª SciQuest</h1>
             <p class="subtitle">à¹€à¸à¸¡à¸§à¸´à¸—à¸¢à¸²à¸¨à¸²à¸ªà¸•à¸£à¹Œ 4 à¸«à¹‰à¸­à¸‡ à¸«à¹‰à¸­à¸‡à¸¥à¸° 15 à¸‚à¹‰à¸­</p>
@@ -375,7 +375,7 @@
             </div>
         </div>
 
-        <!-- à¸«à¸™à¹‰à¸²à¹€à¸¥à¸·à¸­à¸à¸«à¹‰à¸­à¸‡ -->
+        <!-- Room Selection Screen -->
         <div id="room-select-screen" class="screen">
             <h1 class="title">à¹€à¸¥à¸·à¸­à¸à¸«à¹‰à¸­à¸‡</h1>
             <p class="subtitle">à¹€à¸¥à¸·à¸­à¸à¸«à¸¡à¸§à¸”à¸§à¸´à¸Šà¸²à¸—à¸µà¹ˆà¸•à¹‰à¸­à¸‡à¸à¸²à¸£à¹€à¸¥à¹ˆà¸™</p>
@@ -407,7 +407,7 @@
             </div>
         </div>
 
-        <!-- à¸«à¸™à¹‰à¸²à¸„à¸³à¸–à¸²à¸¡ -->
+        <!-- Question Screen -->
         <div id="question-screen" class="screen">
             <div class="room-header">
                 <div class="room-title" id="current-room-title"></div>
@@ -430,7 +430,7 @@
             </div>
         </div>
 
-        <!-- à¸«à¸™à¹‰à¸²à¸œà¸¥à¸¥à¸±à¸žà¸˜à¹Œ -->
+        <!-- Result Screen -->
         <div id="result-screen" class="screen">
             <div class="result-screen">
                 <div class="result-icon" id="result-icon"></div>
@@ -464,7 +464,7 @@
     <div class="confetti" id="confetti"></div>
 
     <script>
-        // à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹€à¸à¸¡
+        // Game Data
         let playerName = '';
         let currentRoom = '';
         let currentQuestion = 0;
@@ -473,7 +473,7 @@
         let wrongAnswers = 0;
         let answered = false;
 
-        // à¸„à¸³à¸–à¸²à¸¡à¹à¸•à¹ˆà¸¥à¸°à¸«à¹‰à¸­à¸‡
+        // Questions for each room
         const questions = {
             chemistry: [
                 {q: 'à¸˜à¸²à¸•à¸¸à¹ƒà¸”à¸¡à¸µà¸ªà¸±à¸à¸¥à¸±à¸à¸©à¸“à¹Œà¸§à¹ˆà¸² "O"?', correct: 'à¸­à¸­à¸à¸‹à¸´à¹€à¸ˆà¸™', wrong: ['à¸—à¸­à¸‡à¸„à¸³', 'à¹€à¸‡à¸´à¸™']},
@@ -552,7 +552,7 @@
             biology: 'ðŸ§¬ à¸«à¹‰à¸­à¸‡à¸Šà¸µà¸§à¸§à¸´à¸—à¸¢à¸²'
         };
 
-        // à¸Ÿà¸±à¸‡à¸à¹Œà¸Šà¸±à¸™à¹à¸ªà¸”à¸‡à¸«à¸™à¹‰à¸²à¸ˆà¸­
+        // Show screen function
         function showScreen(screenId) {
             document.querySelectorAll('.screen').forEach(screen => {
                 screen.classList.remove('active');
@@ -560,7 +560,7 @@
             document.getElementById(screenId).classList.add('active');
         }
 
-        // à¹€à¸£à¸´à¹ˆà¸¡à¹€à¸à¸¡
+        // Start game
         function startGame() {
             playerName = document.getElementById('player-name').value.trim();
             if (!playerName) {
@@ -570,7 +570,7 @@
             showScreen('room-select-screen');
         }
 
-        // à¹€à¸¥à¸·à¸­à¸à¸«à¹‰à¸­à¸‡
+        // Select room
         function selectRoom(room) {
             currentRoom = room;
             currentQuestion = 0;
@@ -585,18 +585,18 @@
             showScreen('question-screen');
         }
 
-        // à¹à¸ªà¸”à¸‡à¸„à¸³à¸–à¸²à¸¡
+        // Show question
         function showQuestion() {
             const roomQuestions = questions[currentRoom];
             const question = roomQuestions[currentQuestion];
             
-            document.getElementById('question-number').textContent = `à¸‚à¹‰à¸­ ${currentQuestion + 1} à¸ˆà¸²à¸ ${roomQuestions.length}`;
+            document.getElementById('question-number').textContent = 'à¸‚à¹‰à¸­ ' + (currentQuestion + 1) + ' à¸ˆà¸²à¸ ' + roomQuestions.length;
             document.getElementById('question-text').textContent = question.q;
             
             const answersContainer = document.getElementById('answers-container');
             answersContainer.innerHTML = '';
             
-            // à¸ªà¸¸à¹ˆà¸¡à¸¥à¸³à¸”à¸±à¸šà¸„à¸³à¸•à¸­à¸š
+            // Shuffle answers
             const allAnswers = [question.correct, ...question.wrong];
             const shuffledAnswers = shuffleArray([...allAnswers]);
             
@@ -608,14 +608,14 @@
                 answersContainer.appendChild(btn);
             });
             
-            // à¸­à¸±à¸žà¹€à¸”à¸— progress bar
+            // Update progress bar
             const progress = ((currentQuestion) / roomQuestions.length) * 100;
             document.getElementById('progress-fill').style.width = progress + '%';
             
             answered = false;
         }
 
-        // à¸•à¸£à¸§à¸ˆà¸ªà¸­à¸šà¸„à¸³à¸•à¸­à¸š
+        // Check answer
         function checkAnswer(selected, correct) {
             if (answered) return;
             answered = true;
@@ -661,7 +661,7 @@
             }
         }
 
-        // à¸­à¸±à¸žà¹€à¸”à¸—à¸«à¸±à¸§à¹ƒà¸ˆ
+        // Update hearts display
         function updateHearts() {
             const heartsContainer = document.getElementById('hearts-display');
             heartsContainer.innerHTML = '';
@@ -673,14 +673,14 @@
             }
         }
 
-        // à¹à¸ªà¸”à¸‡à¸œà¸¥à¸¥à¸±à¸žà¸˜à¹Œ
+        // Show result
         function showResult(won) {
             document.getElementById('result-icon').textContent = won ? 'ðŸŽ‰' : 'ðŸ’”';
             document.getElementById('result-title').textContent = won ? 'à¸¢à¸´à¸™à¸”à¸µà¸”à¹‰à¸§à¸¢! à¸„à¸¸à¸“à¸Šà¸™à¸°!' : 'à¹€à¸à¸¡à¸ˆà¸šà¹à¸¥à¹‰à¸§!';
-            document.getElementById('result-score').textContent = `${correctAnswers}/${questions[currentRoom].length}`;
+            document.getElementById('result-score').textContent = correctAnswers + '/' + questions[currentRoom].length;
             document.getElementById('result-message').textContent = won 
-                ? `${playerName} à¸•à¸­à¸šà¸–à¸¹à¸à¸„à¸£à¸šà¸—à¸±à¹‰à¸‡ ${questions[currentRoom].length} à¸‚à¹‰à¸­! à¸¢à¸­à¸”à¹€à¸¢à¸µà¹ˆà¸¢à¸¡à¸¡à¸²à¸!`
-                : `${playerName} à¸«à¸±à¸§à¹ƒà¸ˆà¸«à¸¡à¸”à¹à¸¥à¹‰à¸§ à¸¥à¸­à¸‡à¹ƒà¸«à¸¡à¹ˆà¸™à¸°!`;
+                ? playerName + ' à¸•à¸­à¸šà¸–à¸¹à¸à¸„à¸£à¸šà¸—à¸±à¹‰à¸‡ ' + questions[currentRoom].length + ' à¸‚à¹‰à¸­! à¸¢à¸­à¸”à¹€à¸¢à¸µà¹ˆà¸¢à¸¡à¸¡à¸²à¸!'
+                : playerName + ' à¸«à¸±à¸§à¹ƒà¸ˆà¸«à¸¡à¸”à¹à¸¥à¹‰à¸§ à¸¥à¸­à¸‡à¹ƒà¸«à¸¡à¹ˆà¸™à¸°!';
             
             document.getElementById('stat-correct').textContent = correctAnswers;
             document.getElementById('stat-wrong').textContent = wrongAnswers;
@@ -693,7 +693,7 @@
             }
         }
 
-        // à¸ªà¸¸à¹ˆà¸¡à¸¥à¸³à¸”à¸±à¸š array
+        // Shuffle array
         function shuffleArray(array) {
             for (let i = array.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
@@ -702,7 +702,7 @@
             return array;
         }
 
-        // à¸ªà¸£à¹‰à¸²à¸‡ confetti
+        // Create confetti effect
         function createConfetti() {
             const confettiContainer = document.getElementById('confetti');
             confettiContainer.innerHTML = '';
