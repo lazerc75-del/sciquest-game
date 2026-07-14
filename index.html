@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SciQuest: à¹€à¸à¸¡à¸§à¸´à¸—à¸¢à¸²à¸¨à¸²à¸ªà¸•à¸£à¹Œ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .title {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #aaa;
+            margin-bottom: 30px;
+        }
+
+        .hearts {
+            text-align: center;
+            font-size: 2rem;
+            margin: 20px 0;
+        }
+
+        .heart {
+            display: inline-block;
+            margin: 0 5px;
+            transition: all 0.3s ease;
+        }
+
+        .heart.lost {
+            filter: grayscale(100%);
+            opacity: 0.3;
+        }
+
+        .room-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .room-card {
+            background: linear-gradient(145deg, #2a2a4a, #1a1a3a);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .room-card:hover {
+            transform: translateY(-10px);
+            border-color: #00d9ff;
+            box-shadow: 0 10px 40px rgba(0, 217, 255, 0.3);
+        }
+
+        .room-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .room-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .room-desc {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .question-card {
+            background: linear-gradient(145deg, #2a2a4a, #1a1a3a);
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 20px;
+        }
+
+        .question-number {
+            color: #00d9ff;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .answer-btn {
+            background: linear-gradient(145deg, #3a3a5a, #2a2a4a);
+            border: 2px solid #4a4a6a;
+            border-radius: 15px;
+            padding: 20px;
+            color: #fff;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .answer-btn:hover {
+            background: linear-gradient(145deg, #4a4a6a, #3a3a5a);
+            border-color: #00d9ff;
+            transform: translateX(10px);
+        }
+
+        .answer-btn.correct {
+            background: linear-gradient(145deg, #2ecc71, #27ae60);
+            border-color: #2ecc71;
+            animation: pulse 0.5s ease;
+        }
+
+        .answer-btn.wrong {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            border-color: #e74c3c;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #2a2a4a;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+
+        .result-screen {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .result-icon {
+            font-size: 6rem;
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .result-score {
+            font-size: 4rem;
+            color: #00d9ff;
+            margin: 20px 0;
+        }
+
+        .result-message {
+            font-size: 1.2rem;
+            color: #aaa;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            background: linear-gradient(145deg, #00d9ff, #0099cc);
+            border: none;
+            border-radius: 30px;
+            padding: 15px 40px;
+            color: #fff;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(145deg, #4a4a6a, #3a3a5a);
+        }
+
+        .room-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .room-title {
+            font-size: 2rem;
+            color: #00d9ff;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .input-group {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .input-group input {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid #4a4a6a;
+            border-radius: 15px;
+            padding: 15px 30px;
+            color: #fff;
+            font-size: 1.2rem;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #00d9ff;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 20px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            color: #00d9ff;
+        }
+
+        .stat-label {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: fall 3s linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- à¸«à¸™à¹‰à¸²à¸•à¹‰à¸­à¸™à¸£à¸±à¸š -->
+        <div id="welcome-screen" class="screen active">
+            <h1 class="title">ðŸ§ª SciQuest</h1>
+            <p class="subtitle">à¹€à¸à¸¡à¸§à¸´à¸—à¸¢à¸²à¸¨à¸²à¸ªà¸•à¸£à¹Œ 4 à¸«à¹‰à¸­à¸‡ à¸«à¹‰à¸­à¸‡à¸¥à¸° 15 à¸‚à¹‰à¸­</p>
+            
+            <div class="hearts">
+                <span class="heart">â¤ï¸</span>
+                <span class="heart">â¤ï¸</span>
+                <span class="heart">â¤ï¸</span>
+            </div>
+            
+            <div class="input-group">
+                <input type="text" id="player-name" placeholder="à¸à¸£à¸­à¸à¸Šà¸·à¹ˆà¸­à¸‚à¸­à¸‡à¸„à¸¸à¸“" maxlength="20">
+            </div>
+            
+            <div style="text-align: center;">
+                <button class="btn" onclick="startGame()">à¹€à¸£à¸´à¹ˆà¸¡à¹€à¸à¸¡</button>
+            </div>
+        </div>
+
+        <!-- à¸«à¸™à¹‰à¸²à¹€à¸¥à¸·à¸­à¸à¸«à¹‰à¸­à¸‡ -->
+        <div id="room-select-screen" class="screen">
+            <h1 class="title">à¹€à¸¥à¸·à¸­à¸à¸«à¹‰à¸­à¸‡</h1>
+            <p class="subtitle">à¹€à¸¥à¸·à¸­à¸à¸«à¸¡à¸§à¸”à¸§à¸´à¸Šà¸²à¸—à¸µà¹ˆà¸•à¹‰à¸­à¸‡à¸à¸²à¸£à¹€à¸¥à¹ˆà¸™</p>
+            
+            <div class="room-grid">
+                <div class="room-card" onclick="selectRoom('chemistry')">
+                    <div class="room-icon">âš—ï¸</div>
+                    <div class="room-name">à¸«à¹‰à¸­à¸‡à¹€à¸„à¸¡à¸µ</div>
+                    <div class="room-desc">à¸˜à¸²à¸•à¸¸ à¸ªà¸²à¸£à¸›à¸£à¸°à¸à¸­à¸š à¸žà¸±à¸™à¸˜à¸°à¹€à¸„à¸¡à¸µ</div>
+                </div>
+                
+                <div class="room-card" onclick="selectRoom('physics')">
+                    <div class="room-icon">âš›ï¸</div>
+                    <div class="room-name">à¸«à¹‰à¸­à¸‡à¸Ÿà¸´à¸ªà¸´à¸à¸ªà¹Œ</div>
+                    <div class="room-desc">à¹à¸£à¸‡ à¸žà¸¥à¸±à¸‡à¸‡à¸²à¸™ à¸„à¸¥à¸·à¹ˆà¸™</div>
+                </div>
+                
+                <div class="room-card" onclick="selectRoom('astronomy')">
+                    <div class="room-icon">ðŸ”­</div>
+                    <div class="room-name">à¸«à¹‰à¸­à¸‡à¸”à¸²à¸£à¸²à¸¨à¸²à¸ªà¸•à¸£à¹Œ</div>
+                    <div class="room-desc">à¸”à¸§à¸‡à¸”à¸²à¸§ à¸”à¸§à¸‡à¸­à¸²à¸—à¸´à¸•à¸¢à¹Œ à¸ˆà¸±à¸à¸£à¸§à¸²à¸¥</div>
+                </div>
+                
+                <div class="room-card" onclick="selectRoom('biology')">
+                    <div class="room-icon">ðŸ§¬</div>
+                    <div class="room-name">à¸«à¹‰à¸­à¸‡à¸Šà¸µà¸§à¸§à¸´à¸—à¸¢à¸²</div>
+                    <div class="room-desc">à¸ªà¸´à¹ˆà¸‡à¸¡à¸µà¸Šà¸µà¸§à¸´à¸• à¹€à¸‹à¸¥à¸¥à¹Œ à¸žà¸±à¸™à¸˜à¸¸à¸¨à¸²à¸ªà¸•à¸£à¹Œ</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- à¸«à¸™à¹‰à¸²à¸„à¸³à¸–à¸²à¸¡ -->
+        <div id="question-screen" class="screen">
+            <div class="room-header">
+                <div class="room-title" id="current-room-title"></div>
+            </div>
+            
+            <div class="hearts" id="hearts-display">
+                <span class="heart">â¤ï¸</span>
+                <span class="heart">â¤ï¸</span>
+                <span class="heart">â¤ï¸</span>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            
+            <div class="question-card">
+                <div class="question-number" id="question-number"></div>
+                <div class="question-text" id="question-text"></div>
+                <div class="answers" id="answers-container"></div>
+            </div>
+        </div>
+
+        <!-- à¸«à¸™à¹‰à¸²à¸œà¸¥à¸¥à¸±à¸žà¸˜à¹Œ -->
+        <div id="result-screen" class="screen">
+            <div class="result-screen">
+                <div class="result-icon" id="result-icon"></div>
+                <h1 class="result-title" id="result-title"></h1>
+                <div class="result-score" id="result-score"></div>
+                <p class="result-message" id="result-message"></p>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-correct">0</div>
+                        <div class="stat-label">à¸•à¸­à¸šà¸–à¸¹à¸</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-wrong">0</div>
+                        <div class="stat-label">à¸•à¸­à¸šà¸œà¸´à¸”</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-hearts">3</div>
+                        <div class="stat-label">à¸«à¸±à¸§à¹ƒà¸ˆà¹€à¸«à¸¥à¸·à¸­</div>
+                    </div>
+                </div>
+                
+                <div>
+                    <button class="btn" onclick="selectRoom(currentRoom)">à¹€à¸¥à¹ˆà¸™à¸­à¸µà¸à¸„à¸£à¸±à¹‰à¸‡</button>
+                    <button class="btn btn-secondary" onclick="showScreen('room-select-screen')">à¹€à¸¥à¸·à¸­à¸à¸«à¹‰à¸­à¸‡à¸­à¸·à¹ˆà¸™</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="confetti" id="confetti"></div>
+
+    <script>
+        // à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹€à¸à¸¡
+        let playerName = '';
+        let currentRoom = '';
+        let currentQuestion = 0;
+        let hearts = 3;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let answered = false;
+
+        // à¸„à¸³à¸–à¸²à¸¡à¹à¸•à¹ˆà¸¥à¸°à¸«à¹‰à¸­à¸‡
+        const questions = {
+            chemistry: [
+                {q: 'à¸˜à¸²à¸•à¸¸à¹ƒà¸”à¸¡à¸µà¸ªà¸±à¸à¸¥à¸±à¸à¸©à¸“à¹Œà¸§à¹ˆà¸² "O"?', correct: 'à¸­à¸­à¸à¸‹à¸´à¹€à¸ˆà¸™', wrong: ['à¸—à¸­à¸‡à¸„à¸³', 'à¹€à¸‡à¸´à¸™']},
+                {q: 'H2O à¸„à¸·à¸­à¸­à¸°à¹„à¸£?', correct: 'à¸™à¹‰à¸³', wrong: ['à¹„à¸®à¹‚à¸”à¸£à¹€à¸ˆà¸™', 'à¸­à¸­à¸à¸‹à¸´à¹€à¸ˆà¸™']},
+                {q: 'à¸˜à¸²à¸•à¸¸à¹ƒà¸”à¸¡à¸µà¸­à¸°à¸•à¸­à¸¡à¸¡à¸²à¸à¸—à¸µà¹ˆà¸ªà¸¸à¸”?', correct: 'à¸¢à¸¹à¹€à¸£à¹€à¸™à¸µà¸¢à¸¡', wrong: ['à¸„à¸²à¸£à¹Œà¸šà¸­à¸™', 'à¹€à¸«à¸¥à¹‡à¸']},
+                {q: 'à¸à¸£à¸”à¹ƒà¸™à¸¡à¸°à¸™à¸²à¸§à¹€à¸£à¸µà¸¢à¸à¸§à¹ˆà¸²à¸­à¸°à¹„à¸£?', correct: 'à¸à¸£à¸”à¸‹à¸´à¸•à¸£à¸´à¸', wrong: ['à¸à¸£à¸”à¹à¸­à¸‹etic', 'à¸à¸£à¸”à¹€à¸à¸¥à¸·à¸­']},
+                {q: 'à¸—à¸­à¸‡à¸„à¸³à¸¡à¸µà¸ªà¸±à¸à¸¥à¸±à¸à¸©à¸“à¹Œà¸§à¹ˆà¸²à¸­à¸°à¹„à¸£?', correct: 'Au', wrong: ['Ag', 'Fe']},
+                {q: 'à¸™à¹‰à¸³à¹à¸‚à¹‡à¸‡à¹à¸«à¹‰à¸‡à¸„à¸·à¸­à¸­à¸°à¹„à¸£?', correct: 'à¸„à¸²à¸£à¹Œà¸šà¸­à¸™à¹„à¸”à¸­à¸­à¸à¹„à¸‹à¸”à¹Œ', wrong: ['à¹„à¸™à¹‚à¸•à¸£à¹€à¸ˆà¸™', 'à¸­à¸­à¸à¸‹à¸´à¹€à¸ˆà¸™']},
+                {q: 'à¸˜à¸²à¸•à¸¸à¹ƒà¸”à¹€à¸›à¹‡à¸™à¸à¹Šà¸²à¸‹?', correct: 'à¸­à¸­à¸à¸‹à¸´à¹€à¸ˆà¸™', wrong: ['à¹€à¸«à¸¥à¹‡à¸', 'à¸—à¸­à¸‡à¹à¸”à¸‡']},
+                {q: 'NaCl à¸„à¸·à¸­à¸­à¸°à¹„à¸£?', correct: 'à¹€à¸à¸¥à¸·à¸­', wrong: ['à¸™à¹‰à¸³à¸•à¸²à¸¥', 'à¸à¸£à¸”']},
+                {q: 'à¸˜à¸²à¸•à¸¸à¹ƒà¸”à¸™à¸³à¹„à¸Ÿà¸Ÿà¹‰à¸²à¹„à¸”à¹‰à¸”à¸µ?', correct: 'à¸—à¸­à¸‡à¹à¸”à¸‡', wrong: ['à¸¢à¸²à¸‡', 'à¸žà¸¥à¸²à¸ªà¸•à¸´à¸']},
+                {q: 'à¸žà¸¥à¸²à¸ªà¸¡à¸²à¸„à¸·à¸­à¸ªà¸–à¸²à¸™à¸°à¸‚à¸­à¸‡à¸­à¸°à¹„à¸£?', correct: 'à¸à¹Šà¸²à¸‹à¸—à¸µà¹ˆà¸¡à¸µà¸›à¸£à¸°à¸ˆà¸¸', wrong: ['à¸‚à¸­à¸‡à¹à¸‚à¹‡à¸‡', 'à¸‚à¸­à¸‡à¹€à¸«à¸¥à¸§']},
+                {q: 'à¸„à¸²à¸£à¹Œà¸šà¸­à¸™à¹„à¸”à¸­à¸­à¸à¹„à¸‹à¸”à¹Œà¸¡à¸µà¸ªà¸¹à¸•à¸£à¹€à¸„à¸¡à¸µà¸§à¹ˆà¸²à¸­à¸°à¹„à¸£?', correct: 'CO2', wrong: ['CO', 'C2O']},
+                {q: 'à¸˜à¸²à¸•à¸¸à¹ƒà¸”à¹ƒà¸Šà¹‰à¸—à¸³à¸«à¸¥à¸­à¸”à¹„à¸Ÿ?', correct: 'à¸—à¸±à¸‡à¸ªà¹€à¸•à¸™', wrong: ['à¸—à¸­à¸‡à¸„à¸³', 'à¹€à¸‡à¸´à¸™']},
+                {q: 'à¸à¸£à¸”à¹ƒà¸™à¸à¸£à¸°à¹€à¸žà¸²à¸°à¹€à¸£à¸µà¸¢à¸à¸§à¹ˆà¸²à¸­à¸°à¹„à¸£?', correct: 'à¸à¸£à¸”à¹€à¸à¸¥à¸·à¸­', wrong: ['à¸à¸£à¸”à¸‹à¸´à¸•à¸£à¸´à¸', 'à¸à¸£à¸”à¹à¸­à¸‹etic']},
+                {q: 'à¹à¸¡à¸à¸™à¸µà¹€à¸‹à¸µà¸¢à¸¡à¹€à¸œà¸²à¹„à¸«à¸¡à¹‰à¹€à¸›à¹‡à¸™à¸ªà¸µà¸­à¸°à¹„à¸£?', correct: 'à¸‚à¸²à¸§', wrong: ['à¹à¸”à¸‡', 'à¸™à¹‰à¸³à¹€à¸‡à¸´à¸™']},
+                {q: 'à¸˜à¸²à¸•à¸¸à¹ƒà¸”à¹€à¸›à¹‡à¸™à¹‚à¸¥à¸«à¸°?', correct: 'à¹€à¸«à¸¥à¹‡à¸', wrong: ['à¸„à¸²à¸£à¹Œà¸šà¸­à¸™', 'à¸­à¸­à¸à¸‹à¸´à¹€à¸ˆà¸™']}
+            ],
+            physics: [
+                {q: 'à¹à¸£à¸‡à¹‚à¸™à¹‰à¸¡à¸–à¹ˆà¸§à¸‡à¸‚à¸­à¸‡à¹‚à¸¥à¸à¸—à¸³à¹ƒà¸«à¹‰à¹€à¸à¸´à¸”à¸­à¸°à¹„à¸£?', correct: 'à¸™à¹‰à¸³à¸«à¸™à¸±à¸', wrong: ['à¹à¸£à¸‡à¹€à¸ªà¸µà¸¢à¸”à¸—à¸²à¸™', 'à¹à¸£à¸‡à¹à¸¡à¹ˆà¹€à¸«à¸¥à¹‡à¸']},
+                {q: 'à¹à¸ªà¸‡à¹€à¸”à¸´à¸™à¸—à¸²à¸‡à¹€à¸£à¹‡à¸§à¹€à¸—à¹ˆà¸²à¹„à¸«à¸£à¹ˆ?', correct: '300,000 à¸à¸¡./à¸§à¸´à¸™à¸²à¸—à¸µ', wrong: ['150,000 à¸à¸¡./à¸§à¸´à¸™à¸²à¸—à¸µ', '600,000 à¸à¸¡./à¸§à¸´à¸™à¸²à¸—à¸µ']},
+                {q: 'à¸«à¸™à¹ˆà¸§à¸¢à¸‚à¸­à¸‡à¹„à¸Ÿà¸Ÿà¹‰à¸²à¹€à¸£à¸µà¸¢à¸à¸§à¹ˆà¸²à¸­à¸°à¹„à¸£?', correct: 'à¹à¸­à¸¡à¸›à¹Œ', wrong: ['à¹‚à¸§à¸¥à¸•à¹Œ', 'à¸§à¸±à¸•à¸•à¹Œ']},
+                {q: 'à¸­à¸°à¹„à¸£à¹€à¸à¸´à¸”à¸‚à¸¶à¹‰à¸™à¹€à¸¡à¸·à¹ˆà¸­à¸™à¹‰à¸³à¹à¸‚à¹‡à¸‡à¸¥à¸°à¸¥à¸²à¸¢?', correct: 'à¸ªà¸–à¸²à¸™à¸°à¸‚à¸­à¸‡à¹à¸‚à¹‡à¸‡à¹€à¸›à¹‡à¸™à¸‚à¸­à¸‡à¹€à¸«à¸¥à¸§', wrong: ['à¸‚à¸­à¸‡à¹€à¸«à¸¥à¸§à¹€à¸›à¹‡à¸™à¸‚à¸­à¸‡à¹à¸‚à¹‡à¸‡', 'à¸à¹Šà¸²à¸‹à¹€à¸›à¹‡à¸™à¸‚à¸­à¸‡à¹€à¸«à¸¥à¸§']},
+                {q: 'à¹à¸¡à¹ˆà¹€à¸«à¸¥à¹‡à¸à¸”à¸¹à¸”à¸­à¸°à¹„à¸£à¹„à¸”à¹‰?', correct: 'à¹€à¸«à¸¥à¹‡à¸', wrong: ['à¸—à¸­à¸‡à¸„à¸³', 'à¹€à¸‡à¸´à¸™']},
+                {q: 'à¹€à¸ªà¸µà¸¢à¸‡à¹€à¸”à¸´à¸™à¸—à¸²à¸‡à¸œà¹ˆà¸²à¸™à¸­à¸°à¹„à¸£à¹„à¸”à¹‰à¹€à¸£à¹‡à¸§à¸—à¸µà¹ˆà¸ªà¸¸à¸”?', correct: 'à¸‚à¸­à¸‡à¹à¸‚à¹‡à¸‡', wrong: ['à¸‚à¸­à¸‡à¹€à¸«à¸¥à¸§', 'à¸à¹Šà¸²à¸‹']},
+                {q: 'à¸žà¸¥à¸±à¸‡à¸‡à¸²à¸™à¹„à¸Ÿà¸Ÿà¹‰à¸²à¸§à¸±à¸”à¸”à¹‰à¸§à¸¢à¸«à¸™à¹ˆà¸§à¸¢à¸­à¸°à¹„à¸£?', correct: 'à¸§à¸±à¸•à¸•à¹Œ', wrong: ['à¹‚à¸§à¸¥à¸•à¹Œ', 'à¹à¸­à¸¡à¸›à¹Œ']},
+                {q: 'à¸­à¸°à¹„à¸£à¸„à¸·à¸­à¹à¸£à¸‡à¸•à¹‰à¸²à¸™à¸‚à¸­à¸‡à¸‚à¸­à¸‡à¹€à¸«à¸¥à¸§?', correct: 'à¹à¸£à¸‡à¹€à¸ªà¸µà¸¢à¸”à¸—à¸²à¸™', wrong: ['à¹à¸£à¸‡à¹‚à¸™à¹‰à¸¡à¸–à¹ˆà¸§à¸‡', 'à¹à¸£à¸‡à¹à¸¡à¹ˆà¹€à¸«à¸¥à¹‡à¸']},
+                {q: 'à¹à¸à¹‰à¸§à¹€à¸›à¹‡à¸™à¸•à¸±à¸§à¸™à¸³à¹„à¸Ÿà¸Ÿà¹‰à¸²à¸«à¸£à¸·à¸­à¹„à¸¡à¹ˆ?', correct: 'à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆ', wrong: ['à¹ƒà¸Šà¹ˆ', 'à¸šà¸²à¸‡à¸„à¸£à¸±à¹‰à¸‡']},
+                {q: 'à¸ªà¸µà¸‚à¸­à¸‡à¹à¸ªà¸‡à¸—à¸µà¹ˆà¸¡à¸µà¸„à¸§à¸²à¸¡à¸¢à¸²à¸§à¸„à¸¥à¸·à¹ˆà¸™à¸¡à¸²à¸à¸—à¸µà¹ˆà¸ªà¸¸à¸”?', correct: 'à¹à¸”à¸‡', wrong: ['à¸¡à¹ˆà¸§à¸‡', 'à¸™à¹‰à¸³à¹€à¸‡à¸´à¸™']},
+                {q: 'à¸­à¸°à¹„à¸£à¹€à¸à¸´à¸”à¸‚à¸¶à¹‰à¸™à¹€à¸¡à¸·à¹ˆà¸­à¹€à¸”à¸·à¸­à¸”?', correct: 'à¸‚à¸­à¸‡à¹€à¸«à¸¥à¸§à¹€à¸›à¹‡à¸™à¸à¹Šà¸²à¸‹', wrong: ['à¸‚à¸­à¸‡à¹à¸‚à¹‡à¸‡à¹€à¸›à¹‡à¸™à¸‚à¸­à¸‡à¹€à¸«à¸¥à¸§', 'à¸à¹Šà¸²à¸‹à¹€à¸›à¹‡à¸™à¸‚à¸­à¸‡à¹à¸‚à¹‡à¸‡']},
+                {q: 'à¸«à¸™à¹ˆà¸§à¸¢à¸‚à¸­à¸‡à¹à¸£à¸‡à¹€à¸£à¸µà¸¢à¸à¸§à¹ˆà¸²à¸­à¸°à¹„à¸£?', correct: 'à¸™à¸´à¸§à¸•à¸±à¸™', wrong: ['à¸ˆà¸¹à¸¥', 'à¸§à¸±à¸•à¸•à¹Œ']},
+                {q: 'à¹‚à¸¥à¸à¸«à¸¡à¸¸à¸™à¸£à¸­à¸šà¸•à¸±à¸§à¹€à¸­à¸‡à¸à¸µà¹ˆà¸Šà¸±à¹ˆà¸§à¹‚à¸¡à¸‡?', correct: '24 à¸Šà¸±à¹ˆà¸§à¹‚à¸¡à¸‡', wrong: ['12 à¸Šà¸±à¹ˆà¸§à¹‚à¸¡à¸‡', '48 à¸Šà¸±à¹ˆà¸§à¹‚à¸¡à¸‡']},
+                {q: 'à¸­à¸°à¹„à¸£à¹€à¸à¸´à¸”à¸‚à¸¶à¹‰à¸™à¹€à¸¡à¸·à¹ˆà¸­à¸™à¹‰à¸³à¹à¸‚à¹‡à¸‡?', correct: 'à¸à¹Šà¸²à¸‹à¹€à¸›à¹‡à¸™à¸‚à¸­à¸‡à¹à¸‚à¹‡à¸‡', wrong: ['à¸‚à¸­à¸‡à¹€à¸«à¸¥à¸§à¹€à¸›à¹‡à¸™à¸‚à¸­à¸‡à¹à¸‚à¹‡à¸‡', 'à¸‚à¸­à¸‡à¹à¸‚à¹‡à¸‡à¹€à¸›à¹‡à¸™à¸à¹Šà¸²à¸‹']},
+                {q: 'à¹€à¸ªà¸µà¸¢à¸‡à¹„à¸¡à¹ˆà¸ªà¸²à¸¡à¸²à¸£à¸–à¹€à¸”à¸´à¸™à¸—à¸²à¸‡à¸œà¹ˆà¸²à¸™à¸­à¸°à¹„à¸£à¹„à¸”à¹‰?', correct: 'à¸ªà¸¸à¸à¸à¸²à¸à¸²à¸¨', wrong: ['à¸™à¹‰à¸³', 'à¸­à¸²à¸à¸²à¸¨']}
+            ],
+            astronomy: [
+                {q: 'à¸”à¸§à¸‡à¸­à¸²à¸—à¸´à¸•à¸¢à¹Œà¹€à¸›à¹‡à¸™à¸”à¸²à¸§à¸­à¸°à¹„à¸£?', correct: 'à¸”à¸²à¸§à¸¤à¸à¸©à¹Œ', wrong: ['à¸”à¸²à¸§à¹€à¸„à¸£à¸²à¸°à¸«à¹Œ', 'à¸”à¸²à¸§à¸«à¸²à¸‡']},
+                {q: 'à¸”à¸²à¸§à¹€à¸„à¸£à¸²à¸°à¸«à¹Œà¸—à¸µà¹ˆà¹ƒà¸«à¸à¹ˆà¸—à¸µà¹ˆà¸ªà¸¸à¸”à¸„à¸·à¸­?', correct: 'à¸”à¸²à¸§à¸žà¸¤à¸«à¸±à¸ªà¸šà¸”à¸µ', wrong: ['à¸”à¸²à¸§à¹€à¸ªà¸²à¸£à¹Œ', 'à¸”à¸²à¸§à¹€à¸™à¸›à¸ˆà¸¹à¸™']},
+                {q: 'à¸”à¸§à¸‡à¸ˆà¸±à¸™à¸—à¸£à¹Œà¸¡à¸µà¸à¸µà¹ˆà¸”à¸§à¸‡?', correct: '1 à¸”à¸§à¸‡', wrong: ['2 à¸”à¸§à¸‡', '3 à¸”à¸§à¸‡']},
+                {q: 'à¹‚à¸¥à¸à¸«à¸¡à¸¸à¸™à¸£à¸­à¸šà¸•à¸±à¸§à¹€à¸­à¸‡à¸à¸µà¹ˆà¸Šà¸±à¹ˆà¸§à¹‚à¸¡à¸‡?', correct: '24 à¸Šà¸±à¹ˆà¸§à¹‚à¸¡à¸‡', wrong: ['12 à¸Šà¸±à¹ˆà¸§à¹‚à¸¡à¸‡', '48 à¸Šà¸±à¹ˆà¸§à¹‚à¸¡à¸‡']},
+                {q: 'à¸”à¸²à¸§à¸­à¸±à¸‡à¸„à¸²à¸£à¹€à¸£à¸µà¸¢à¸à¸­à¸µà¸à¸Šà¸·à¹ˆà¸­à¸§à¹ˆà¸²?', correct: 'à¸”à¸²à¸§à¹à¸”à¸‡', wrong: ['à¸”à¸²à¸§à¸™à¹‰à¸³à¹€à¸‡à¸´à¸™', 'à¸”à¸²à¸§à¹€à¸‚à¸µà¸¢à¸§']},
+                {q: 'à¸”à¸§à¸‡à¸­à¸²à¸—à¸´à¸•à¸¢à¹Œà¸­à¸¢à¸¹à¹ˆà¸«à¹ˆà¸²à¸‡à¸ˆà¸²à¸à¹‚à¸¥à¸à¹€à¸—à¹ˆà¸²à¹„à¸«à¸£à¹ˆ?', correct: '150 à¸¥à¹‰à¸²à¸™ à¸à¸¡.', wrong: ['50 à¸¥à¹‰à¸²à¸™ à¸à¸¡.', '300 à¸¥à¹‰à¸²à¸™ à¸à¸¡.']},
+                {q: 'à¸§à¸‡à¹‚à¸„à¸ˆà¸£à¸‚à¸­à¸‡à¹‚à¸¥à¸à¹€à¸›à¹‡à¸™à¸£à¸¹à¸›à¸­à¸°à¹„à¸£?', correct: 'à¸§à¸‡à¸£à¸µ', wrong: ['à¸§à¸‡à¸à¸¥à¸¡', 'à¸ªà¸µà¹ˆà¹€à¸«à¸¥à¸µà¹ˆà¸¢à¸¡']},
+                {q: 'à¸”à¸²à¸§à¸¨à¸¸à¸à¸£à¹Œà¹€à¸£à¸µà¸¢à¸à¸­à¸µà¸à¸Šà¸·à¹ˆà¸­à¸§à¹ˆà¸²?', correct: 'à¸”à¸²à¸§à¸›à¸£à¸°à¸ˆà¸³à¹€à¸¡à¸·à¸­à¸‡', wrong: ['à¸”à¸²à¸§à¸«à¸²à¸‡', 'à¸”à¸²à¸§à¸¤à¸à¸©à¹Œ']},
+                {q: 'à¸”à¸§à¸‡à¸ˆà¸±à¸™à¸—à¸£à¹Œà¸‚à¸­à¸‡à¹‚à¸¥à¸à¸¡à¸µà¸Šà¸·à¹ˆà¸­à¸§à¹ˆà¸²?', correct: 'à¸”à¸§à¸‡à¸ˆà¸±à¸™à¸—à¸£à¹Œ', wrong: ['à¸”à¸²à¸§à¸­à¸±à¸‡à¸„à¸²à¸£', 'à¸”à¸²à¸§à¸¨à¸¸à¸à¸£à¹Œ']},
+                {q: 'à¸”à¸²à¸§à¹€à¸„à¸£à¸²à¸°à¸«à¹Œà¸—à¸µà¹ˆà¹ƒà¸à¸¥à¹‰à¸”à¸§à¸‡à¸­à¸²à¸—à¸´à¸•à¸¢à¹Œà¸—à¸µà¹ˆà¸ªà¸¸à¸”?', correct: 'à¸”à¸²à¸§à¸žà¸¸à¸˜', wrong: ['à¸”à¸²à¸§à¸¨à¸¸à¸à¸£à¹Œ', 'à¹‚à¸¥à¸']},
+                {q: 'à¸”à¸²à¸§à¹€à¸ªà¸²à¸£à¹Œà¸¡à¸µà¸§à¸‡à¹à¸«à¸§à¸™à¸—à¸³à¸ˆà¸²à¸à¸­à¸°à¹„à¸£?', correct: 'à¸«à¸´à¸™à¹à¸¥à¸°à¸™à¹‰à¸³à¹à¸‚à¹‡à¸‡', wrong: ['à¸à¹Šà¸²à¸‹', 'à¹‚à¸¥à¸«à¸°']},
+                {q: 'à¸¢à¸²à¸™à¸­à¸§à¸à¸²à¸¨à¸¥à¸³à¹à¸£à¸à¸—à¸µà¹ˆà¹„à¸›à¸”à¸§à¸‡à¸ˆà¸±à¸™à¸—à¸£à¹Œ?', correct: 'Apollo 11', wrong: ['Sputnik', 'Voyager']},
+                {q: 'à¸à¸²à¹à¸¥à¹‡à¸à¸‹à¸µà¸‚à¸­à¸‡à¹€à¸£à¸²à¸Šà¸·à¹ˆà¸­à¸§à¹ˆà¸²?', correct: 'à¸—à¸²à¸‡à¸Šà¹‰à¸²à¸‡à¹€à¸œà¸·à¸­à¸', wrong: ['à¸­à¸±à¸™à¹‚à¸”à¸£à¹€à¸¡à¸”à¹‰à¸²', 'à¹„à¸•à¸£à¹à¸­à¸‡à¸à¸¹à¸¥à¸±à¸¡']},
+                {q: 'à¸”à¸²à¸§à¸žà¸¥à¸¹à¹‚à¸•à¹€à¸›à¹‡à¸™à¸”à¸²à¸§à¸›à¸£à¸°à¹€à¸ à¸—à¸­à¸°à¹„à¸£?', correct: 'à¸”à¸²à¸§à¹€à¸„à¸£à¸²à¸°à¸«à¹Œà¹à¸„à¸£à¸°', wrong: ['à¸”à¸²à¸§à¸¤à¸à¸©à¹Œ', 'à¸”à¸²à¸§à¹€à¸„à¸£à¸²à¸°à¸«à¹Œ']},
+                {q: 'à¸ªà¸µà¸‚à¸­à¸‡à¸”à¸§à¸‡à¸­à¸²à¸—à¸´à¸•à¸¢à¹Œà¸„à¸·à¸­?', correct: 'à¹€à¸«à¸¥à¸·à¸­à¸‡', wrong: ['à¹à¸”à¸‡', 'à¸™à¹‰à¸³à¹€à¸‡à¸´à¸™']}
+            ],
+            biology: [
+                {q: 'DNA à¸¢à¹ˆà¸­à¸¡à¸²à¸ˆà¸²à¸à¸­à¸°à¹„à¸£?', correct: 'Deoxyribonucleic Acid', wrong: ['Dioxin Acid', 'Dinitrogen Acid']},
+                {q: 'à¸žà¸·à¸Šà¸ªà¸£à¹‰à¸²à¸‡à¸­à¸²à¸«à¸²à¸£à¸ˆà¸²à¸à¸­à¸°à¹„à¸£?', correct: 'à¹à¸ªà¸‡à¹à¸”à¸”', wrong: ['à¸™à¹‰à¸³', 'à¸”à¸´à¸™']},
+                {q: 'à¸«à¸±à¸§à¹ƒà¸ˆà¸¡à¸µà¸à¸µà¹ˆà¸«à¹‰à¸­à¸‡?', correct: '4 à¸«à¹‰à¸­à¸‡', wrong: ['2 à¸«à¹‰à¸­à¸‡', '3 à¸«à¹‰à¸­à¸‡']},
+                {q: 'à¸›à¸­à¸”à¸—à¸³à¸«à¸™à¹‰à¸²à¸—à¸µà¹ˆà¸­à¸°à¹„à¸£?', correct: 'à¹à¸¥à¸à¹€à¸›à¸¥à¸µà¹ˆà¸¢à¸™à¸à¹Šà¸²à¸‹', wrong: ['à¸ªà¸¹à¸šà¸‰à¸µà¸”à¹€à¸¥à¸·à¸­à¸”', 'à¸¢à¹ˆà¸­à¸¢à¸­à¸²à¸«à¸²à¸£']},
+                {q: 'à¸ªà¸¡à¸­à¸‡à¸ªà¹ˆà¸§à¸™à¹„à¸«à¸™à¸„à¸§à¸šà¸„à¸¸à¸¡à¸„à¸§à¸²à¸¡à¸„à¸´à¸”?', correct: 'à¸ªà¸¡à¸­à¸‡à¸ªà¹ˆà¸§à¸™à¹ƒà¸«à¸à¹ˆ', wrong: ['à¸ªà¸¡à¸­à¸‡à¸™à¹‰à¸­à¸¢', 'à¸à¹‰à¸²à¸™à¸ªà¸¡à¸­à¸‡']},
+                {q: 'à¹€à¸¥à¸·à¸­à¸”à¸¡à¸µà¸ªà¸µà¸­à¸°à¹„à¸£?', correct: 'à¹à¸”à¸‡', wrong: ['à¸™à¹‰à¸³à¹€à¸‡à¸´à¸™', 'à¹€à¸‚à¸µà¸¢à¸§']},
+                {q: 'à¸à¸£à¸°à¸”à¸¹à¸à¸¡à¸µà¸à¸µà¹ˆà¸Šà¸´à¹‰à¸™?', correct: '206 à¸Šà¸´à¹‰à¸™', wrong: ['100 à¸Šà¸´à¹‰à¸™', '300 à¸Šà¸´à¹‰à¸™']},
+                {q: 'à¹€à¸‹à¸¥à¸¥à¹Œà¸¡à¸µà¸ªà¹ˆà¸§à¸™à¸›à¸£à¸°à¸à¸­à¸šà¸­à¸°à¹„à¸£?', correct: 'à¹€à¸¢à¸·à¹ˆà¸­à¸«à¸¸à¹‰à¸¡à¹€à¸‹à¸¥à¸¥à¹Œ', wrong: ['à¸œà¸™à¸±à¸‡à¹€à¸‹à¸¥à¸¥à¹Œ', 'à¸™à¸´à¸§à¹€à¸„à¸¥à¸µà¸¢à¸ª']},
+                {q: 'à¸žà¸·à¸Šà¹ƒà¸Šà¹‰à¸à¸£à¸°à¸šà¸§à¸™à¸à¸²à¸£à¸­à¸°à¹„à¸£?', correct: 'à¸à¸²à¸£à¸ªà¸±à¸‡à¹€à¸„à¸£à¸²à¸°à¸«à¹Œà¸”à¹‰à¸§à¸¢à¹à¸ªà¸‡', wrong: ['à¸à¸²à¸£à¸«à¸²à¸¢à¹ƒà¸ˆ', 'à¸à¸²à¸£à¸«à¸¡à¸±à¸']},
+                {q: 'à¸«à¸±à¸§à¹ƒà¸ˆà¹€à¸•à¹‰à¸™à¸à¸µà¹ˆà¸„à¸£à¸±à¹‰à¸‡à¸•à¹ˆà¸­à¸™à¸²à¸—à¸µ?', correct: '60-100 à¸„à¸£à¸±à¹‰à¸‡', wrong: ['30-50 à¸„à¸£à¸±à¹‰à¸‡', '120-150 à¸„à¸£à¸±à¹‰à¸‡']},
+                {q: 'à¹€à¸¡à¹‡à¸”à¹€à¸¥à¸·à¸­à¸”à¹à¸”à¸‡à¸—à¸³à¸«à¸™à¹‰à¸²à¸—à¸µà¹ˆà¸­à¸°à¹„à¸£?', correct: 'à¸‚à¸™à¸ªà¹ˆà¸‡à¸­à¸­à¸à¸‹à¸´à¹€à¸ˆà¸™', wrong: ['à¸•à¹‰à¸²à¸™à¹€à¸Šà¸·à¹‰à¸­à¹‚à¸£à¸„', 'à¹à¸‚à¹‡à¸‡à¸•à¸±à¸§']},
+                {q: 'à¸—à¹‰à¸­à¸‡à¸—à¸³à¸«à¸™à¹‰à¸²à¸—à¸µà¹ˆà¸­à¸°à¹„à¸£?', correct: 'à¸¢à¹ˆà¸­à¸¢à¸­à¸²à¸«à¸²à¸£', wrong: ['à¹à¸¥à¸à¹€à¸›à¸¥à¸µà¹ˆà¸¢à¸™à¸à¹Šà¸²à¸‹', 'à¸ªà¸¹à¸šà¸‰à¸µà¸”à¹€à¸¥à¸·à¸­à¸”']},
+                {q: 'à¹€à¸ªà¹‰à¸™à¹ƒà¸¢à¸›à¸£à¸°à¸ªà¸²à¸—à¸—à¸³à¸«à¸™à¹‰à¸²à¸—à¸µà¹ˆà¸­à¸°à¹„à¸£?', correct: 'à¸ªà¹ˆà¸‡à¸ªà¸±à¸à¸à¸²à¸“', wrong: ['à¸¢à¹ˆà¸­à¸¢à¸­à¸²à¸«à¸²à¸£', 'à¸‚à¸™à¸ªà¹ˆà¸‡à¹€à¸¥à¸·à¸­à¸”']},
+                {q: 'à¸£à¹ˆà¸²à¸‡à¸à¸²à¸¢à¸¡à¸µà¹€à¸‹à¸¥à¸¥à¹Œà¸à¸µà¹ˆà¸¥à¹‰à¸²à¸™à¹€à¸‹à¸¥à¸¥à¹Œ?', correct: '37 à¸¥à¹‰à¸²à¸™à¹€à¸‹à¸¥à¸¥à¹Œ', wrong: ['10 à¸¥à¹‰à¸²à¸™à¹€à¸‹à¸¥à¸¥à¹Œ', '100 à¸¥à¹‰à¸²à¸™à¹€à¸‹à¸¥à¸¥à¹Œ']},
+                {q: 'à¸«à¸¹à¸—à¸³à¸«à¸™à¹‰à¸²à¸—à¸µà¹ˆà¸­à¸°à¹„à¸£?', correct: 'à¹„à¸”à¹‰à¸¢à¸´à¸™à¹€à¸ªà¸µà¸¢à¸‡', wrong: ['à¸¡à¸­à¸‡à¹€à¸«à¹‡à¸™', 'à¹„à¸”à¹‰à¸à¸¥à¸´à¹ˆà¸™']}
+            ]
+        };
+
+        const roomNames = {
+            chemistry: 'âš—ï¸ à¸«à¹‰à¸­à¸‡à¹€à¸„à¸¡à¸µ',
+            physics: 'âš›ï¸ à¸«à¹‰à¸­à¸‡à¸Ÿà¸´à¸ªà¸´à¸à¸ªà¹Œ',
+            astronomy: 'ðŸ”­ à¸«à¹‰à¸­à¸‡à¸”à¸²à¸£à¸²à¸¨à¸²à¸ªà¸•à¸£à¹Œ',
+            biology: 'ðŸ§¬ à¸«à¹‰à¸­à¸‡à¸Šà¸µà¸§à¸§à¸´à¸—à¸¢à¸²'
+        };
+
+        // à¸Ÿà¸±à¸‡à¸à¹Œà¸Šà¸±à¸™à¹à¸ªà¸”à¸‡à¸«à¸™à¹‰à¸²à¸ˆà¸­
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // à¹€à¸£à¸´à¹ˆà¸¡à¹€à¸à¸¡
+        function startGame() {
+            playerName = document.getElementById('player-name').value.trim();
+            if (!playerName) {
+                alert('à¸à¸£à¸¸à¸“à¸²à¸à¸£à¸­à¸à¸Šà¸·à¹ˆà¸­à¸‚à¸­à¸‡à¸„à¸¸à¸“');
+                return;
+            }
+            showScreen('room-select-screen');
+        }
+
+        // à¹€à¸¥à¸·à¸­à¸à¸«à¹‰à¸­à¸‡
+        function selectRoom(room) {
+            currentRoom = room;
+            currentQuestion = 0;
+            hearts = 3;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            answered = false;
+            
+            document.getElementById('current-room-title').textContent = roomNames[room];
+            updateHearts();
+            showQuestion();
+            showScreen('question-screen');
+        }
+
+        // à¹à¸ªà¸”à¸‡à¸„à¸³à¸–à¸²à¸¡
+        function showQuestion() {
+            const roomQuestions = questions[currentRoom];
+            const question = roomQuestions[currentQuestion];
+            
+            document.getElementById('question-number').textContent = `à¸‚à¹‰à¸­ ${currentQuestion + 1} à¸ˆà¸²à¸ ${roomQuestions.length}`;
+            document.getElementById('question-text').textContent = question.q;
+            
+            const answersContainer = document.getElementById('answers-container');
+            answersContainer.innerHTML = '';
+            
+            // à¸ªà¸¸à¹ˆà¸¡à¸¥à¸³à¸”à¸±à¸šà¸„à¸³à¸•à¸­à¸š
+            const allAnswers = [question.correct, ...question.wrong];
+            const shuffledAnswers = shuffleArray([...allAnswers]);
+            
+            shuffledAnswers.forEach(answer => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.onclick = () => checkAnswer(answer, question.correct);
+                answersContainer.appendChild(btn);
+            });
+            
+            // à¸­à¸±à¸žà¹€à¸”à¸— progress bar
+            const progress = ((currentQuestion) / roomQuestions.length) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+            
+            answered = false;
+        }
+
+        // à¸•à¸£à¸§à¸ˆà¸ªà¸­à¸šà¸„à¸³à¸•à¸­à¸š
+        function checkAnswer(selected, correct) {
+            if (answered) return;
+            answered = true;
+            
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(btn => {
+                btn.onclick = null;
+                if (btn.textContent === correct) {
+                    btn.classList.add('correct');
+                }
+            });
+            
+            if (selected === correct) {
+                correctAnswers++;
+                setTimeout(() => {
+                    currentQuestion++;
+                    if (currentQuestion >= questions[currentRoom].length) {
+                        showResult(true);
+                    } else {
+                        showQuestion();
+                    }
+                }, 1000);
+            } else {
+                wrongAnswers++;
+                hearts--;
+                updateHearts();
+                
+                const clickedBtn = Array.from(buttons).find(btn => btn.textContent === selected);
+                clickedBtn.classList.add('wrong');
+                
+                setTimeout(() => {
+                    if (hearts <= 0) {
+                        showResult(false);
+                    } else {
+                        currentQuestion++;
+                        if (currentQuestion >= questions[currentRoom].length) {
+                            showResult(true);
+                        } else {
+                            showQuestion();
+                        }
+                    }
+                }, 1000);
+            }
+        }
+
+        // à¸­à¸±à¸žà¹€à¸”à¸—à¸«à¸±à¸§à¹ƒà¸ˆ
+        function updateHearts() {
+            const heartsContainer = document.getElementById('hearts-display');
+            heartsContainer.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'heart' + (i >= hearts ? ' lost' : '');
+                heart.textContent = 'â¤ï¸';
+                heartsContainer.appendChild(heart);
+            }
+        }
+
+        // à¹à¸ªà¸”à¸‡à¸œà¸¥à¸¥à¸±à¸žà¸˜à¹Œ
+        function showResult(won) {
+            document.getElementById('result-icon').textContent = won ? 'ðŸŽ‰' : 'ðŸ’”';
+            document.getElementById('result-title').textContent = won ? 'à¸¢à¸´à¸™à¸”à¸µà¸”à¹‰à¸§à¸¢! à¸„à¸¸à¸“à¸Šà¸™à¸°!' : 'à¹€à¸à¸¡à¸ˆà¸šà¹à¸¥à¹‰à¸§!';
+            document.getElementById('result-score').textContent = `${correctAnswers}/${questions[currentRoom].length}`;
+            document.getElementById('result-message').textContent = won 
+                ? `${playerName} à¸•à¸­à¸šà¸–à¸¹à¸à¸„à¸£à¸šà¸—à¸±à¹‰à¸‡ ${questions[currentRoom].length} à¸‚à¹‰à¸­! à¸¢à¸­à¸”à¹€à¸¢à¸µà¹ˆà¸¢à¸¡à¸¡à¸²à¸!`
+                : `${playerName} à¸«à¸±à¸§à¹ƒà¸ˆà¸«à¸¡à¸”à¹à¸¥à¹‰à¸§ à¸¥à¸­à¸‡à¹ƒà¸«à¸¡à¹ˆà¸™à¸°!`;
+            
+            document.getElementById('stat-correct').textContent = correctAnswers;
+            document.getElementById('stat-wrong').textContent = wrongAnswers;
+            document.getElementById('stat-hearts').textContent = hearts;
+            
+            showScreen('result-screen');
+            
+            if (won) {
+                createConfetti();
+            }
+        }
+
+        // à¸ªà¸¸à¹ˆà¸¡à¸¥à¸³à¸”à¸±à¸š array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // à¸ªà¸£à¹‰à¸²à¸‡ confetti
+        function createConfetti() {
+            const confettiContainer = document.getElementById('confetti');
+            confettiContainer.innerHTML = '';
+            
+            const colors = ['#00d9ff', '#00ff88', '#ff6b6b', '#ffd93d', '#6bcb77'];
+            
+            for (let i = 0; i < 100; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.animationDelay = Math.random() * 2 + 's';
+                particle.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                confettiContainer.appendChild(particle);
+            }
+            
+            setTimeout(() => {
+                confettiContainer.innerHTML = '';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
